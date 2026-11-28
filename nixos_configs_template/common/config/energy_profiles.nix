@@ -140,6 +140,8 @@ in
 
     security.polkit = {
       enable = true;
+      # energy-profile uses pkexec to run its dedicated privileged helper.
+      enablePkexecWrapper = true;
       extraConfig = ''
         polkit.addRule(function(action, subject) {
           if (action.id === "org.nixos.energy-profile.apply" &&

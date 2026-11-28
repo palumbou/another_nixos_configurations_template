@@ -62,8 +62,7 @@ Everything inside `settings` is forwarded verbatim by Disko to the NixOS option 
 - **`keyFile`** - a path the initrd reads to unlock the disk *without prompting*. The path must be readable **inside the initrd**, so in practice it is a raw device (a USB stick) or a udev symlink pointing to it - not a file on some filesystem.
 - **`keyFileSize`** - read only the first N bytes of `keyFile` as the key. Needed with raw-device keys, where the "file" would otherwise be the whole stick.
 - **`keyFileOffset`** - start reading the key at a byte offset instead of the beginning of the device.
-- **`keyFileTimeout`** - how many seconds to wait for the key device to appear; when it expires, the initrd falls back to the normal passphrase prompt. This is what makes the USB key *optional* at boot. Works with the systemd initrd (`boot.initrd.systemd.enable = true`, see `common/config/boot_luks.nix`).
-- **`fallbackToPassword`** - same fallback idea for the legacy script-based initrd; with the systemd initrd use `keyFileTimeout` instead.
+- **`keyFileTimeout`** - how many seconds to wait for the key device to appear; when it expires, the initrd falls back to the normal passphrase prompt. This is what makes the USB key *optional* at boot. Works with the systemd initrd used by NixOS 26.11 (see `common/config/boot_luks.nix`).
 
 ### `additionalKeyFiles`
 
@@ -200,7 +199,7 @@ Result at boot: with a stick inserted the machine unlocks by itself; without one
 
 ### 4. TPM2: automatic unlock, with or without PIN
 
-The TPM2 chip on the motherboard can hold a key and release it **only if the measured boot state matches the expected one** (firmware, Secure Boot…): the disk unlocks by itself, nothing to type. Requirements: LUKS2 (these templates already create it), the systemd initrd (`boot.initrd.systemd.enable = true`, see `common/config/boot_luks.nix`) and a TPM2 chip - check with `systemd-analyze has-tpm2`.
+The TPM2 chip on the motherboard can hold a key and release it **only if the measured boot state matches the expected one** (firmware, Secure Boot…): the disk unlocks by itself, nothing to type. Requirements: LUKS2 (these templates already create it), the systemd initrd used by NixOS 26.11 (see `common/config/boot_luks.nix`) and a TPM2 chip - check with `systemd-analyze has-tpm2`.
 
 Unlike passphrases and USB keys, the TPM **cannot be enrolled at format time**. This is not a Disko limitation but the nature of the TPM: enrollment seals the key against the PCR values of the *current* boot, and during installation those reflect the USB installer - after the first reboot they would not match and you would land on the passphrase anyway. The complete flow is:
 

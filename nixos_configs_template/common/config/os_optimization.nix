@@ -32,10 +32,10 @@
   };
 
   # Limit the size and retention of systemd logs
-  services.journald.extraConfig = ''
-    SystemMaxUse=500M
-    MaxRetentionSec=1month
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "500M";
+    MaxRetentionSec = "1month";
+  };
 
   # Enable periodic TRIM for SSDs
   services.fstrim.enable = true;

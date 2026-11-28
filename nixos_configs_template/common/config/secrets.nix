@@ -7,8 +7,8 @@
       # To update: pick a commit from https://github.com/Mic92/sops-nix/commits/master and run
       #   nix-prefetch-url --unpack https://github.com/Mic92/sops-nix/archive/<commit>.tar.gz
       "${builtins.fetchTarball {
-        url = "https://github.com/Mic92/sops-nix/archive/a8627b21b9107c5711c96b84f32a9a4b3d45295f.tar.gz";
-        sha256 = "1j89yslxj0q29xzrjcp19r4a130k4cdihx4yw6f2bm72fgia0j42";
+        url = "https://github.com/Mic92/sops-nix/archive/d5abe5e53200ad48254e8e6bd95e6cef94e66577.tar.gz";
+        sha256 = "0ih5smbbw9b0qkx2169xqaq7brdbx7xayj5zcwv7aq0df713z7ys";
       }}/modules/sops"
     ];
 

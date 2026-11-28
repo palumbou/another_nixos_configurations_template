@@ -40,7 +40,7 @@ Preserve native Nix interpolation such as `${pkgs.libvirt}` and `${config.sops.p
     ../../../common/services/docker.nix
 ```
 
-For AirPlay or Chromecast without a local desktop, include `../../../common/config/audio.nix` in the optional imports alongside the selected streaming module. Local desktop modules already import the audio foundation. The `bluetooth` selection remains independent of the desktop.
+For AirPlay without a local desktop, include `../../../common/config/audio.nix` in the optional imports alongside the streaming module. Local desktop modules already import the audio foundation. Google Cast is unavailable on NixOS 26.11: `audio_chromecast` is retained for existing selections but only emits a warning and does not configure a Cast service or its ports. The `bluetooth` selection remains independent of the desktop.
 
 For `BOOT_LOADER=systemd-boot`, a minimal `HOST_EXTRA_CONFIG` block is:
 

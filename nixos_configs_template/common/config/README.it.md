@@ -8,7 +8,7 @@ Questa cartella contiene file di configurazione di base del sistema che definisc
 
 - **`audio.nix`** - Configurazione audio centralizzata con PipeWire, session manager wireplumber, rtkit per la priorità real-time, supporto ALSA (32-bit e 64-bit), layer di compatibilità PulseAudio, supporto JACK per applicazioni audio professionali e utility audio (strumenti CLI pulseaudio, GUI pwvucontrol). Importato automaticamente dalle configurazioni degli ambienti desktop (Hyprland, GNOME, KDE)
 - **`audio_airplay.nix`** - Supporto opzionale per lo streaming AirPlay/RAOP per inviare audio a dispositivi compatibili AirPlay (Apple HomePod, speaker Denon Home, ecc.). Configura il modulo libpipewire-module-raop-discover di PipeWire e Avahi mDNS per il rilevamento dei dispositivi. Importare solo nelle configurazioni host che necessitano della funzionalità AirPlay
-- **`audio_chromecast.nix`** - Supporto opzionale per lo streaming Google Cast (Chromecast) per inviare audio a dispositivi compatibili Cast (speaker Google Home/Nest, Chromecast, ecc.). PipeWire non ha un modulo Cast nativo, quindi questo file esegue pulseaudio-dlna come servizio utente systemd che crea un sink audio virtuale per ogni dispositivo rilevato in LAN (funziona con PipeWire tramite il layer di compatibilità pipewire-pulse). Configura inoltre Avahi mDNS per il rilevamento dei dispositivi e apre le porte firewall necessarie per lo streaming (TCP 8080, UDP 1900). Importare solo nelle configurazioni host che necessitano della funzionalità Google Cast
+- **`audio_chromecast.nix`** - Lo streaming Google Cast (Chromecast) non è disponibile su NixOS 26.11 perché il backend precedente non è più supportato. Il modulo rimane disponibile per gli import esistenti ed emette un avviso; non installa un backend Cast, non avvia un servizio Cast e non apre porte per streaming o rilevamento
 - **[`battery_management.nix`](battery_management.nix)** - Tre profili energetici TLP: Performance con alimentatore, Bilanciato in batteria e Risparmio manuale. Importa automaticamente `energy_profiles.nix` e può essere usato anche sui fissi. I limiti di ricarica appartengono all’host e al plugin hardware TLP, senza soglie comuni imposte. UPower usa percentuali: batteria bassa al 15%, critica al 10% e azione al 7% in scarica. L’azione è `Hibernate` soltanto con `boot.resumeDevice` non vuoto; altrimenti è `PowerOff`. Verifica comunque che la configurazione di resume dell’host sia funzionante
 - **`boot_luks.nix`** - Configurazione per il boot con crittografia LUKS e impostazioni Plymouth per la schermata di avvio; abilita inoltre automaticamente lo stack userspace TPM2 quando un device LUKS è impostato per sbloccarsi via TPM2 (vedi [LUKS_KEYS.it.md](../../hosts/disk_configurations/LUKS_KEYS.it.md))
 - **`btrfs_scrub.nix`** - Scrub btrfs periodico tramite `services.btrfs.autoScrub`: rilegge ogni blocco allocato e ne verifica il checksum, intercettando la corruzione silenziosa (bit rot) prima di incontrarla aprendo un file. I metadati corrotti vengono riparati dalla seconda copia quando il profilo è DUP o RAID (DUP è il default di mkfs per i metadati), mentre gli errori dentro un chunk dati in profilo single possono solo essere segnalati nel journal. Gira mensilmente a bassa priorità di CPU e I/O su ogni mount point btrfs, deduplicato per device, quindi i subvolumi di uno stesso disco producono una sola unit. Importare solo negli host il cui filesystem è Btrfs: altrove la lista dei filesystem risulta vuota e la build fallisce su un'asserzione
@@ -29,7 +29,7 @@ Per un client in `hosts/client/<nome>/configuration.nix`, importa il ruolo clien
 imports = [
   # Other imports...
   ../../../common/config/audio_airplay.nix  # Optional: AirPlay/RAOP streaming.
-  ../../../common/config/audio_chromecast.nix  # Optional: Google Cast streaming.
+  ../../../common/config/audio_chromecast.nix  # Warns: Google Cast is unavailable on 26.11.
   ../../../common/config/boot_luks.nix  # Optional: encrypted boot and Plymouth.
   ../../../common/config/btrfs_scrub.nix  # Optional: Btrfs hosts.
   ../../../common/config/btrfs_snapshots.nix  # Optional: Btrfs root/home subvolumes.
@@ -42,7 +42,7 @@ imports = [
 
 > **Nota**: `roles/client.nix` importa `os_compatibility.nix`, `os_optimization.nix` e `sudo.nix`; `roles/base.nix` importa le impostazioni comuni di locale, fuso orario e tastiera. I moduli degli ambienti desktop (Hyprland, GNOME, KDE) importano `audio.nix`.
 
-Le selezioni opzionali `audio`, `audio_airplay` e `audio_chromecast` corrispondono ai rispettivi moduli. Senza desktop locale, importa anche `audio.nix` quando scegli uno dei moduli di streaming; i desktop GNOME/KDE/Hyprland lo importano già.
+Le selezioni opzionali `audio`, `audio_airplay` e `audio_chromecast` corrispondono ai rispettivi moduli. Senza desktop locale, importa anche `audio.nix` per AirPlay; i desktop GNOME/KDE/Hyprland lo importano già. Su NixOS 26.11, la selezione `audio_chromecast` emette soltanto l’avviso di funzionalità non supportata.
 
 `battery_management.nix` importa anche `energy_profiles.nix`: gli host che importano già la gestione batteria non richiedono un ulteriore import.
 
@@ -75,7 +75,7 @@ energy-profile saver        # Seleziona Risparmio manualmente
 energy-profile status       # Legge profilo, modalità e alimentazione in JSON
 ```
 
-Le scelte manuali restano attive collegando o scollegando l'alimentatore e dopo la sospensione; terminano tornando in Automatico o riavviando. Si usa soltanto lo stato temporaneo nativo di TLP, senza creare un ulteriore file di stato. I cambi di profilo sono autorizzati da un'azione Polkit dedicata agli utenti `wheel` con una sessione locale attiva. Il modulo richiede TLP 1.9 o successivo e verifica le impostazioni native di commutazione necessarie a questo comportamento.
+Le scelte manuali restano attive collegando o scollegando l'alimentatore e dopo la sospensione; terminano tornando in Automatico o riavviando. Si usa soltanto lo stato temporaneo nativo di TLP, senza creare un ulteriore file di stato. I cambi di profilo sono autorizzati da un'azione Polkit dedicata agli utenti `wheel` con una sessione locale attiva. Il modulo abilita Polkit e il relativo wrapper `pkexec` per il comando con privilegi elevati. Richiede TLP 1.9 o successivo e verifica le impostazioni native di commutazione necessarie a questo comportamento.
 
 ## Personalizzazione
 

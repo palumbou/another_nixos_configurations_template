@@ -39,7 +39,7 @@ hosts/
 
 **File descriptions:**
 
-- **`lon.nix`** - Defines the Lanzaboote source location using `builtins.fetchTarball` to download from GitHub. This file is imported by `secure_boot.nix` to provide the Lanzaboote module.
+- **`lon.nix`** - Pins Lanzaboote [v1.2.0](https://github.com/nix-community/lanzaboote/releases/tag/v1.2.0) with its source hash using `builtins.fetchTarball`. This file is imported by `secure_boot.nix` to provide the Lanzaboote module.
 
 - **`secure_boot.nix`** - Ready-to-import configuration file that:
   - Imports the Lanzaboote module from `lon.nix`

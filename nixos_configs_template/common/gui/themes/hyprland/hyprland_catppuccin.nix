@@ -22,7 +22,7 @@
     
     # Qt Wayland support (required for Qt apps on Hyprland)
     qt6Packages.qtwayland # Qt6 Wayland plugin
-    libsForQt5.qt5.qtwayland # Qt5 Wayland plugin
+    qt5.qtwayland # Qt5 Wayland plugin
 
     # Qt Catppuccin Theme
     catppuccin-qt5ct # Catppuccin theme for qt5ct and qt6ct

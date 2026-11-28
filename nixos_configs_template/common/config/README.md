@@ -8,7 +8,7 @@ This folder contains core system configuration files that define fundamental sys
 
 - **`audio.nix`** - Centralized audio configuration with PipeWire, wireplumber session manager, rtkit for real-time priority, ALSA support (32-bit and 64-bit), PulseAudio compatibility layer, JACK support for professional audio applications, and audio utilities (pulseaudio CLI tools, pwvucontrol GUI). Automatically imported by desktop environment configurations (Hyprland, GNOME, KDE)
 - **`audio_airplay.nix`** - Optional AirPlay/RAOP streaming support for sending audio to AirPlay-compatible devices (Apple HomePod, Denon Home speakers, etc.). Configures PipeWire's libpipewire-module-raop-discover and Avahi mDNS for device discovery. Import this only in host configurations that need AirPlay functionality
-- **`audio_chromecast.nix`** - Optional Google Cast (Chromecast) streaming support for sending audio to Cast-compatible devices (Google Home/Nest speakers, Chromecast, etc.). PipeWire has no native Cast module, so this runs pulseaudio-dlna as a systemd user service that creates a virtual audio sink for each device discovered on the LAN (working with PipeWire through the pipewire-pulse compatibility layer). Also configures Avahi mDNS for device discovery and opens the firewall ports needed for streaming (TCP 8080, UDP 1900). Import this only in host configurations that need Google Cast functionality
+- **`audio_chromecast.nix`** - Google Cast (Chromecast) streaming is unavailable on NixOS 26.11 because its previous backend is no longer supported. The module is kept for existing imports and emits a warning; it does not install a Cast backend, start a Cast service or open streaming/discovery ports
 - **[`battery_management.nix`](battery_management.nix)** - Three TLP energy profiles: Performance on AC, Balanced on battery and manually selected Saver. Imports `energy_profiles.nix` automatically and also supports desktops. Charge limits belong to the host and its TLP hardware plugin, with no shared charge thresholds imposed. UPower uses percentages: low at 15%, critical at 10% and action at 7% while discharging. The action is `Hibernate` only with a non-empty `boot.resumeDevice`; otherwise it is `PowerOff`. Verify that the host’s resume configuration actually works
 - **`boot_luks.nix`** - Configuration for LUKS encryption boot and Plymouth boot splash settings; it also enables the TPM2 userspace stack automatically when a LUKS device is set to unlock via TPM2 (see [LUKS_KEYS.md](../../hosts/disk_configurations/LUKS_KEYS.md))
 - **`btrfs_scrub.nix`** - Periodic `btrfs scrub` through `services.btrfs.autoScrub`: it re-reads every allocated block and verifies its checksum, catching silent corruption (bit rot) before you run into it while opening a file. Corrupted metadata is repaired from the second copy whenever the profile is DUP or RAID (DUP is the mkfs default for metadata), while errors inside a single-profile data chunk can only be reported in the journal. Runs monthly at low CPU and I/O priority on every Btrfs mount point, deduplicated per device, so the subvolumes of one disk produce a single unit. Import this only in hosts whose filesystem is Btrfs: elsewhere the filesystem list resolves empty and the build fails on an assertion
@@ -29,7 +29,7 @@ For a client at `hosts/client/<name>/configuration.nix`, import the client role 
 imports = [
   # Other imports...
   ../../../common/config/audio_airplay.nix  # Optional: AirPlay/RAOP streaming.
-  ../../../common/config/audio_chromecast.nix  # Optional: Google Cast streaming.
+  ../../../common/config/audio_chromecast.nix  # Warns: Google Cast is unavailable on 26.11.
   ../../../common/config/boot_luks.nix  # Optional: encrypted boot and Plymouth.
   ../../../common/config/btrfs_scrub.nix  # Optional: Btrfs hosts.
   ../../../common/config/btrfs_snapshots.nix  # Optional: Btrfs root/home subvolumes.
@@ -42,7 +42,7 @@ imports = [
 
 > **Note**: `roles/client.nix` imports `os_compatibility.nix`, `os_optimization.nix` and `sudo.nix`; `roles/base.nix` imports the shared locale, time zone and keyboard settings. Desktop environment modules (Hyprland, GNOME, KDE) import `audio.nix`.
 
-Optional selections `audio`, `audio_airplay` and `audio_chromecast` map to their respective modules. Without a local desktop, also import `audio.nix` when selecting a streaming module; GNOME/KDE/Hyprland already import it.
+Optional selections `audio`, `audio_airplay` and `audio_chromecast` map to their respective modules. Without a local desktop, also import `audio.nix` for AirPlay; GNOME/KDE/Hyprland already import it. On NixOS 26.11, selecting `audio_chromecast` only emits the unsupported-feature warning.
 
 `battery_management.nix` also imports `energy_profiles.nix`, so hosts already importing battery management need no additional import.
 
@@ -75,7 +75,7 @@ energy-profile saver        # Select Saver manually
 energy-profile status       # Read the current profile, mode and source as JSON
 ```
 
-Manual choices survive charger changes and suspend, and end when you select Automatic or reboot. This uses only TLP's native temporary state; no additional state file is created. Changing profiles is authorized through a dedicated Polkit action for users in `wheel` with an active local session. The module requires TLP 1.9 or newer and checks the native switching settings needed for this behavior.
+Manual choices survive charger changes and suspend, and end when you select Automatic or reboot. This uses only TLP's native temporary state; no additional state file is created. Changing profiles is authorized through a dedicated Polkit action for users in `wheel` with an active local session. The module enables Polkit and its `pkexec` wrapper for the privileged helper. It requires TLP 1.9 or newer and checks the native switching settings needed for this behavior.
 
 ## Customization
 

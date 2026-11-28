@@ -62,8 +62,7 @@ Tutto ciò che sta dentro `settings` viene inoltrato tale e quale da Disko all'o
 - **`keyFile`** - un percorso che l'initrd legge per sbloccare il disco *senza chiedere nulla*. Il percorso deve essere leggibile **dentro l'initrd**, quindi in pratica è un device raw (una chiavetta USB) o un symlink udev che ci punta - non un file su un filesystem.
 - **`keyFileSize`** - legge solo i primi N byte di `keyFile` come chiave. Necessario con chiavi su device raw, dove il "file" sarebbe altrimenti l'intera chiavetta.
 - **`keyFileOffset`** - inizia a leggere la chiave a un certo offset invece che dall'inizio del device.
-- **`keyFileTimeout`** - quanti secondi aspettare che il device-chiave compaia; allo scadere, l'initrd ripiega sul normale prompt della passphrase. È ciò che rende la chiavetta *opzionale* all'avvio. Funziona con l'initrd systemd (`boot.initrd.systemd.enable = true`, vedi `common/config/boot_luks.nix`).
-- **`fallbackToPassword`** - stessa idea di fallback per il vecchio initrd a script; con l'initrd systemd usa invece `keyFileTimeout`.
+- **`keyFileTimeout`** - quanti secondi aspettare che il device-chiave compaia; allo scadere, l'initrd ripiega sul normale prompt della passphrase. È ciò che rende la chiavetta *opzionale* all'avvio. Funziona con l’initrd systemd usato da NixOS 26.11 (vedi `common/config/boot_luks.nix`).
 
 ### `additionalKeyFiles`
 
@@ -200,7 +199,7 @@ Risultato all'avvio: con una chiavetta inserita la macchina si sblocca da sola; 
 
 ### 4. TPM2: sblocco automatico, con o senza PIN
 
-Il chip TPM2 sulla scheda madre può custodire una chiave e rilasciarla **solo se lo stato di boot misurato corrisponde a quello atteso** (firmware, Secure Boot…): il disco si sblocca da solo, senza digitare nulla. Requisiti: LUKS2 (questi template lo creano già), l'initrd systemd (`boot.initrd.systemd.enable = true`, vedi `common/config/boot_luks.nix`) e un chip TPM2 - verifica con `systemd-analyze has-tpm2`.
+Il chip TPM2 sulla scheda madre può custodire una chiave e rilasciarla **solo se lo stato di boot misurato corrisponde a quello atteso** (firmware, Secure Boot…): il disco si sblocca da solo, senza digitare nulla. Requisiti: LUKS2 (questi template lo creano già), l’initrd systemd usato da NixOS 26.11 (vedi `common/config/boot_luks.nix`) e un chip TPM2 - verifica con `systemd-analyze has-tpm2`.
 
 A differenza di passphrase e chiavette USB, il TPM **non si può registrare alla formattazione**. Non è un limite di Disko ma la natura del TPM: la registrazione sigilla la chiave contro i valori PCR del boot *corrente*, e durante l'installazione quelli misurati riflettono l'installer USB - al primo riavvio non combacerebbero e cadresti comunque sulla passphrase. Il flusso completo è:
 

@@ -25,12 +25,6 @@
     # Control verbosity level of kernel messages during boot
     consoleLogLevel = 3;
     
-    # Disable verbose output in initrd stage
-    initrd.verbose = false;
-    
-    # Enable systemd in the initial ramdisk for faster boot
-    initrd.systemd.enable = true;
-    
     # Kernel boot parameters
     kernelParams = [
       # "quiet"  # Uncomment to suppress most kernel messages

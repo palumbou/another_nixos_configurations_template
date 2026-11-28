@@ -3,12 +3,11 @@
 # https://github.com/nix-community/lanzaboote
 #
 #
-# Version: v1.0.0 (latest stable release)
-# Last updated: January 2026
+# Pinned release: v1.2.0
 
 {
   lanzaboote = builtins.fetchTarball {
-    url = "https://github.com/nix-community/lanzaboote/archive/refs/tags/v1.0.0.tar.gz";
-    sha256 = "17srvx92f0xymayfislm5d87bjd6n1p80s350my8si737iaa16a4";
+    url = "https://github.com/nix-community/lanzaboote/archive/refs/tags/v1.2.0.tar.gz";
+    sha256 = "0syvqpi77ia1vd189658g53mqjgw7i39zym2r0g7asdjkrz0mgmj";
   };
 }

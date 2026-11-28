@@ -24,13 +24,13 @@ For this configuration tree, always pass the selected host file to `nixos-rebuil
 ## Understanding NixOS Versions
 
 NixOS uses a versioning scheme of `YY.MM`:
-- **Major version**: represents a significant release (e.g., 25.05, 25.11, 26.05)
+- **Major version**: represents a significant release (e.g., 25.11, 26.05, 26.11)
 - **Minor version**: bug fixes and security updates within the same major version
 
 Examples:
-- `25.05` → `25.11`: **Major upgrade**
 - `25.11` → `26.05`: **Major upgrade**
-- Updates within `26.05`: **Minor upgrade** (channel updates, package updates)
+- `26.05` → `26.11`: **Major upgrade**
+- Updates within `26.11`: **Minor upgrade** (channel updates, package updates)
 
 ---
 
@@ -92,7 +92,7 @@ nix-channel --list > ~/channels-before-upgrade.txt
 ### 2. Review the Release Notes
 
 Always read the release notes for the target version:
-- [NixOS 26.05 Release Notes](https://nixos.org/manual/nixos/stable/release-notes.html#sec-release-26.05)
+- [NixOS 26.11 Release Notes](https://nixos.org/manual/nixos/stable/release-notes.html#sec-release-26.11)
 - [NixOS Manual](https://nixos.org/manual/nixos/stable/)
 
 Look for:
@@ -104,7 +104,7 @@ Look for:
 ### 3. Clean Up Your System
 
 ```bash
-# Remove old generations (keep last 3)
+# Remove generations older than 3 days
 sudo nix-collect-garbage --delete-older-than 3d
 
 # Check available disk space
@@ -145,7 +145,7 @@ Minor upgrades are updates within the same NixOS version (e.g., package updates,
 
 ## Major Version Upgrade
 
-Major upgrades involve switching to a new NixOS release (e.g., 25.11 → 26.05).
+Major upgrades involve switching to a new NixOS release (e.g., 26.05 → 26.11).
 
 ### Method 1: Using Channels (Recommended for Stable Systems)
 
@@ -155,8 +155,8 @@ Major upgrades involve switching to a new NixOS release (e.g., 25.11 → 26.05).
 # Check current channels
 sudo nix-channel --list
 
-# Switch to the new version (example: 26.05)
-sudo nix-channel --add https://nixos.org/channels/nixos-26.05 nixos
+# Switch to the new version (example: 26.11)
+sudo nix-channel --add https://channels.nixos.org/nixos-26.11 nixos
 sudo nix-channel --update
 ```
 
@@ -184,7 +184,7 @@ sudo reboot
 
 ```bash
 nixos-version
-# Should show: 26.05.xxxxxx.xxxxxxx (NixOS)
+# Should show: 26.11.xxxxxx.xxxxxxx (NixOS)
 ```
 
 ---
@@ -216,7 +216,7 @@ After confirming the system works correctly:
 # List generations
 sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
 
-# Remove old generations (keep last 5)
+# Remove generations older than 5 days
 sudo nix-collect-garbage --delete-older-than 5d
 
 # Or remove specific generations
