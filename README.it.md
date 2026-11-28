@@ -24,12 +24,13 @@ Ho deciso di trasformare le mie configurazioni in un template leggibile e riccam
 Questo repository mantiene diversi branch per diverse versioni di NixOS:
 
 - **`master`** - Contiene configurazioni per **NixOS 26.05**
-- **`26.05`** - Contiene configurazioni per **NixOS 26.05** (allineato con master)
+- **`26.05`** - Contiene configurazioni per **NixOS 26.05**
+- **`26.11`** - Contiene configurazioni per **NixOS 26.11**, disponibili solo nel branch dedicato
 - **`25.11`** - Contiene configurazioni per **NixOS 25.11**
 - **`25.05`** - Contiene configurazioni per **NixOS 25.05**
 - **`24.11`** - Contiene configurazioni per **NixOS 24.11**
 
-Scegli il branch appropriato in base alla tua versione di NixOS. Il branch master è sempre allineato con l'ultima versione supportata di NixOS.
+Il branch `master` rimane su NixOS **26.05**. Per usare NixOS **26.11**, seleziona il branch dedicato `26.11`.
 
 ---
 
