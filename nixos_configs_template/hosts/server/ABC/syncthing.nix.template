@@ -18,8 +18,9 @@ in
     # Reach the HTTPS interface through an SSH tunnel.
     guiAddress = "https://127.0.0.1:8843";
     openDefaultPorts = false;
-    overrideDevices = true;
-    overrideFolders = true;
+    # Preserve web UI devices and folders when no remote ID is supplied.
+    overrideDevices = remoteReady;
+    overrideFolders = remoteReady;
 
     settings = {
       gui = {

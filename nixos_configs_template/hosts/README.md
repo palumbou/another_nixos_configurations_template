@@ -96,6 +96,8 @@ Scrub and snapshots are independent optional modules. The separate optional Btrf
 
 Keep Syncthing in the host's `syncthing.nix`. Set `ENABLE_SYNCTHING` explicitly. An empty `SYNCTHING_DEVICE_ID` declares neither peer nor folder. A configured peer needs its actual device ID, a fixed reachable TCP endpoint, matching `SYNCTHING_FOLDER_ID` and absolute `SYNCTHING_FOLDER_PATH`. The server’s synchronized data folder must be `WORK_ROOT/data`; a client may choose another absolute data path. Discovery, relays and NAT traversal are disabled, so select an address reachable by your network policy.
 
+With Syncthing enabled and an empty `SYNCTHING_DEVICE_ID`, devices and folders added in the web interface are preserved across service restarts (`overrideDevices = false`, `overrideFolders = false`). With a nonempty ID, Nix manages devices and folders (`true` for both options); entries absent from the declared configuration are removed when it is reapplied. Other settings declared in Nix continue to be applied.
+
 Clients run the service under the administrator identity; servers use a dedicated `syncthing` account, with service state outside `WORK_ROOT` and work-group access only when the system service is enabled. Synchronization uses `sendreceive`, preserves Unix permissions, excludes common dependency/cache directories and propagates changes and deletions in both directions.
 
 The listener is `tcp4://:22222`; no default ports are opened. Configure incoming access manually in the host network policy only where needed. The HTTPS GUI binds `127.0.0.1:8843`. Reach it through a tunnel, adapting account, host and SSH port:
