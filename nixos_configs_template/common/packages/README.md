@@ -22,6 +22,7 @@ These reusable modules group packages by purpose. Choose each optional group in 
 | `gamestation_packages.nix` | Steam through its NixOS module, including 32-bit graphics support and controller udev rules. Heroic is a commented optional package. Remote Play and dedicated-server firewall openings are disabled. |
 | `grub.nix` | Shared GRUB settings and theme; import when the selected boot configuration uses GRUB. |
 | `kde_packages.nix` | Filelight, Kate, KCalc, Partition Manager, Print Manager and Konsave; already imported by `../gui/kde.nix`. |
+| `flake_packages.nix` | GNU Hello as an example package from a pinned Nixpkgs 26.11 flake. |
 | `unstable_temporary_packages.nix` | Empty package list for temporary additions, with an optional pinned nixos-unstable package set. Using that package set needs no manual channel configuration. |
 
 The former workstation bundle is split across the seven focused package modules and the [Docker and libvirt service modules](../services/README.md). Import all nine to retain the complete workstation selection, or choose the required capabilities.
@@ -40,6 +41,7 @@ imports = [
   ../../../common/packages/photo_editing.nix
   ../../../common/packages/video_editing.nix
   ../../../common/packages/development.nix
+  # ../../../common/packages/flake_packages.nix
   ../../../common/packages/recording.nix
   ../../../common/packages/container_tools.nix
   ../../../common/packages/distrobox.nix
@@ -48,6 +50,10 @@ imports = [
   ../../../common/services/libvirt.nix
 ];
 ```
+
+To try GNU Hello, add `--set FEATURES=flake_packages` when running the generator, or uncomment the module import shown above when preparing the host manually.
+
+The module uses `flake-compat` to make packages from a pinned flake available in a channel-based NixOS configuration. This lets you use the usual `nixos-rebuild` command from the first build, with experimental flake support disabled. [flake-compat](https://github.com/NixOS/flake-compat)
 
 `distrobox.nix` already imports `docker.nix`; NixOS supports keeping both imports. To use only Compose, import `container_tools.nix`. For local Docker without Distrobox, import `../services/docker.nix`. A local virtual-machine host needs `../services/libvirt.nix`; graphical management tools remain optional.
 

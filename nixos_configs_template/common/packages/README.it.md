@@ -22,6 +22,7 @@ Questi moduli riutilizzabili raggruppano i pacchetti per funzione. Scegli ogni g
 | `gamestation_packages.nix` | Steam tramite il modulo NixOS, con supporto grafico a 32 bit e regole udev dei controller. Heroic è un pacchetto opzionale commentato. Le aperture firewall per Remote Play e server dedicati sono disabilitate. |
 | `grub.nix` | Impostazioni e tema GRUB condivisi; da importare quando la configurazione di avvio selezionata usa GRUB. |
 | `kde_packages.nix` | Filelight, Kate, KCalc, Partition Manager, Print Manager e Konsave; già importato da `../gui/kde.nix`. |
+| `flake_packages.nix` | GNU Hello come esempio di pacchetto da un flake Nixpkgs 26.11 fissato a una revisione. |
 | `unstable_temporary_packages.nix` | Elenco vuoto per aggiunte temporanee, con un insieme opzionale di pacchetti nixos-unstable fissato a una revisione. Per usarlo non serve configurare manualmente il canale. |
 
 Il precedente modulo workstation è suddiviso nei sette moduli di pacchetti dedicati e nei [moduli di servizio Docker e libvirt](../services/README.it.md). Importali tutti e nove per mantenere la selezione workstation completa, oppure scegli le funzioni necessarie.
@@ -40,6 +41,7 @@ imports = [
   ../../../common/packages/photo_editing.nix
   ../../../common/packages/video_editing.nix
   ../../../common/packages/development.nix
+  # ../../../common/packages/flake_packages.nix
   ../../../common/packages/recording.nix
   ../../../common/packages/container_tools.nix
   ../../../common/packages/distrobox.nix
@@ -48,6 +50,10 @@ imports = [
   ../../../common/services/libvirt.nix
 ];
 ```
+
+Per provare GNU Hello, aggiungi `--set FEATURES=flake_packages` al comando del generatore oppure decommenta l’import mostrato sopra se prepari l’host manualmente.
+
+Il modulo usa `flake-compat` per rendere disponibili i pacchetti di un flake fissato in una configurazione NixOS a canali. Questo permette di usare il normale `nixos-rebuild` fin dalla prima build, con il supporto sperimentale ai flake disabilitato. [flake-compat](https://github.com/NixOS/flake-compat)
 
 `distrobox.nix` importa già `docker.nix`; NixOS supporta entrambi gli import. Per usare soltanto Compose importa `container_tools.nix`. Per Docker locale senza Distrobox importa `../services/docker.nix`. Un host di macchine virtuali locali richiede `../services/libvirt.nix`; gli strumenti grafici di gestione restano opzionali.
 
